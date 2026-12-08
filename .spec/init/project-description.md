@@ -89,8 +89,11 @@ Exibido no topo da tela **Demandas**, sempre calculado sobre todas as demandas:
 
 ## Open Questions
 
-- Perfis/permissões: todos os usuários autenticados têm o mesmo acesso, ou há papéis (admin/membro)? Assumido: acesso único até decisão.
 - Responsável é texto livre (como no protótipo e no CSV do Jira) ou vincula a usuários do sistema? Assumido: texto livre/lista derivada das demandas.
-- Excluir demanda: exclusão definitiva ou lógica (soft delete)?
 - Banco de produção (MySQL vs PostgreSQL) e hospedagem.
-- Existe cadastro de usuários pela própria equipe (registro) ou apenas criados por um administrador?
+
+## Decisions
+
+- Perfil único: todo usuário autenticado tem o mesmo acesso (sem papéis).
+- Auto-cadastro aberto: qualquer pessoa pode criar conta na tela de registro.
+- Exclusão de demanda é lógica (soft delete) e exige confirmação; demandas excluídas saem da lista e dos indicadores.
