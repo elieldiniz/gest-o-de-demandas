@@ -1,10 +1,12 @@
+import { Button } from '@/components/painel/buttons';
+import { Dashboard } from '@/components/painel/dashboard';
 import { DemandTable } from '@/components/painel/demand-table';
 import { DemandToolbar } from '@/components/painel/demand-toolbar';
-import { Button } from '@/components/painel/buttons';
 import { EmptyState } from '@/components/painel/empty-state';
+import { PlusIcon, UploadIcon } from '@/components/painel/icons';
 import { Pagination } from '@/components/painel/pagination';
 import PainelLayout from '@/layouts/painel-layout';
-import { DemandFilters, DemandOptions, DemandRow, PaginationMeta, TabCounts } from '@/types/painel';
+import { DashboardStatsData, DemandFilters, DemandOptions, DemandRow, PaginationMeta, TabCounts } from '@/types/painel';
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -14,13 +16,14 @@ interface Props {
     tabs: TabCounts;
     filters: DemandFilters;
     options: DemandOptions;
+    stats: DashboardStatsData;
     hasDemands: boolean;
     lastImport: string | null;
 }
 
 const EMPTY: Partial<DemandFilters> = { q: '', status: null, responsavel: null, tipo: null, prioridade: null };
 
-export default function DemandasIndex({ demands, meta, tabs, filters, options, hasDemands, lastImport }: Props) {
+export default function DemandasIndex({ demands, meta, tabs, filters, options, stats, hasDemands, lastImport }: Props) {
     const rows = Array.isArray(demands) ? demands : demands.data;
     const [loading, setLoading] = useState(false);
 
@@ -48,37 +51,80 @@ export default function DemandasIndex({ demands, meta, tabs, filters, options, h
     const clear = () => visit({ ...EMPTY, page: 1 });
 
     // Ações por linha: modais de detalhe/edição/exclusão chegam na Fase 7.
+    // Abrir cadastro / importação: ligados nas Fases 7 e 9.
+    const openNew = () => undefined;
+    const openImport = () => undefined;
     const noop = (_row: DemandRow) => undefined;
 
     return (
         <PainelLayout syncLabel={lastImport ? `Última importação: ${lastImport}` : 'Nenhuma importação ainda'}>
             <Head title="Demandas" />
-            <div>
-                <h1 style={{ margin: 0, fontSize: 26, lineHeight: 1.2, fontWeight: 600, letterSpacing: '-0.02em' }}>Demandas</h1>
-                <p style={{ margin: '6px 0 0', fontSize: 14, color: '#64748B', lineHeight: 1.5 }}>
-                    Acompanhe o volume, o andamento e os responsáveis de todas as demandas da equipe.
-                </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
+                <div>
+                    <h1 style={{ margin: 0, fontSize: 26, lineHeight: 1.2, fontWeight: 600, letterSpacing: '-0.02em' }}>Demandas</h1>
+                    <p style={{ margin: '6px 0 0', fontSize: 14, color: '#64748B', lineHeight: 1.5 }}>
+                        Acompanhe o volume, o andamento e os responsáveis de todas as demandas da equipe.
+                    </p>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                    <Button variant="secondary" onClick={openImport}>
+                        <UploadIcon size={16} />
+                        Importar do Jira
+                    </Button>
+                    <Button onClick={openNew}>
+                        <PlusIcon size={16} />
+                        Nova demanda
+                    </Button>
+                </div>
             </div>
 
-            <section className="card" style={{ marginTop: 24 }} aria-label="Lista de demandas">
-                <DemandToolbar filters={filters} tabs={tabs} options={options} total={meta.total} onChange={change} onClear={clear} />
-                <div style={{ opacity: loading ? 0.6 : 1, transition: 'opacity .15s' }} aria-busy={loading}>
-                    {rows.length === 0 ? (
-                        hasDemands ? (
-                            <EmptyState compact title="Nenhuma demanda encontrada" description="Nada corresponde à busca e aos filtros atuais.">
-                                <Button variant="secondary" onClick={clear}>
-                                    Limpar busca e filtros
-                                </Button>
-                            </EmptyState>
-                        ) : (
-                            <EmptyState compact title="Nenhuma demanda cadastrada ainda" description="Cadastre a primeira demanda ou importe um arquivo CSV do Jira." />
-                        )
-                    ) : (
-                        <DemandTable rows={rows} onView={noop} onEdit={noop} onDelete={noop} />
-                    )}
+            {!hasDemands ? (
+                <div style={{ marginTop: 24 }}>
+                    <EmptyState
+                        title="Nenhuma demanda cadastrada ainda"
+                        description="Comece importando o arquivo exportado do Jira ou cadastre a primeira demanda manualmente."
+                    >
+                        <Button onClick={openImport}>Importar do Jira</Button>
+                        <Button variant="secondary" onClick={openNew}>
+                            Cadastrar manualmente
+                        </Button>
+                    </EmptyState>
                 </div>
-                {rows.length > 0 && <Pagination meta={meta} onPage={(page) => visit({ page })} />}
-            </section>
+            ) : (
+                <>
+                    <div style={{ marginTop: 24 }}>
+                        <Dashboard stats={stats} />
+                    </div>
+
+                    <section className="card" style={{ marginTop: 16 }} aria-label="Lista de demandas">
+                        <DemandToolbar filters={filters} tabs={tabs} options={options} total={meta.total} onChange={change} onClear={clear} />
+                        <div style={{ opacity: loading ? 0.6 : 1, transition: 'opacity .15s' }} aria-busy={loading}>
+                            {rows.length === 0 ? (
+                                hasDemands ? (
+                                    <EmptyState
+                                        compact
+                                        title="Nenhuma demanda encontrada"
+                                        description="Nada corresponde à busca e aos filtros atuais."
+                                    >
+                                        <Button variant="secondary" onClick={clear}>
+                                            Limpar busca e filtros
+                                        </Button>
+                                    </EmptyState>
+                                ) : (
+                                    <EmptyState
+                                        compact
+                                        title="Nenhuma demanda cadastrada ainda"
+                                        description="Cadastre a primeira demanda ou importe um arquivo CSV do Jira."
+                                    />
+                                )
+                            ) : (
+                                <DemandTable rows={rows} onView={noop} onEdit={noop} onDelete={noop} />
+                            )}
+                        </div>
+                        {rows.length > 0 && <Pagination meta={meta} onPage={(page) => visit({ page })} />}
+                    </section>
+                </>
+            )}
         </PainelLayout>
     );
 }

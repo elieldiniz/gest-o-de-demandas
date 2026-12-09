@@ -9,6 +9,7 @@ use App\Models\DemandType;
 use App\Models\ImportBatch;
 use App\Models\Priority;
 use App\Models\Status;
+use App\Services\DashboardStats;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,7 +20,7 @@ class DemandController extends Controller
     /** Valor do filtro de prioridade para demandas sem prioridade ("Não definida"). */
     public const PRIORITY_NONE = 'none';
 
-    public function index(Request $request): Response
+    public function index(Request $request, DashboardStats $stats): Response
     {
         $perPage = (int) config('demandas.per_page', 10);
 
@@ -74,6 +75,7 @@ class DemandController extends Controller
                 'assignees' => Assignee::query()->orderBy('name')->get(['id', 'name']),
                 'types' => DemandType::query()->active()->ordered()->get(['id', 'name']),
             ],
+            'stats' => $stats->compute(),
             'hasDemands' => Demand::query()->exists(),
             'lastImport' => ImportBatch::latestOne()?->file_name,
         ]);

@@ -70,3 +70,14 @@ export interface TabCounts {
     concluidas: number;
     todas: number;
 }
+
+export interface DashboardStatsData {
+    total: number;
+    kpis: { pending: number; inProgress: number; waiting: number; completed: number };
+    typeCount: number;
+    assigneeCount: number;
+    byStatus: { id: number; name: string; color: string | null; count: number }[];
+    zeroStatuses: string[];
+    byAssignee: { name: string; count: number; open: number; segments: { name: string; color: string | null; count: number }[] }[];
+    byType: { name: string; count: number }[];
+}
