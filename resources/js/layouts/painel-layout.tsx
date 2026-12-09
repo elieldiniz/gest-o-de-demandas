@@ -1,4 +1,5 @@
 import { Avatar } from '@/components/painel/avatar';
+import { FlashToast } from '@/components/painel/flash-toast';
 import { MenuLinesIcon } from '@/components/painel/icons';
 import { ToastProvider } from '@/components/painel/toast';
 import { SharedData } from '@/types';
@@ -35,7 +36,18 @@ export default function PainelLayout({ children, syncLabel }: Props) {
             <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: '#0F172A', minHeight: '100vh', background: '#F7F8FA' }}>
                 <header style={{ background: '#FFFFFF', borderBottom: '1px solid #EEF0F3' }}>
                     <div style={{ maxWidth: 1320, margin: '0 auto', padding: '0 24px', height: 60, display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <div style={{ width: 28, height: 28, borderRadius: 8, background: '#4F46E5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+                        <div
+                            style={{
+                                width: 28,
+                                height: 28,
+                                borderRadius: 8,
+                                background: '#4F46E5',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                color: '#fff',
+                            }}
+                        >
                             <MenuLinesIcon size={15} />
                         </div>
                         <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>Gestão de Demandas</span>
@@ -91,7 +103,10 @@ export default function PainelLayout({ children, syncLabel }: Props) {
                         </div>
                     </div>
                 </header>
-                <main style={{ maxWidth: 1320, margin: '0 auto', padding: '28px 24px 56px', display: 'flex', flexDirection: 'column', gap: 24 }}>{children}</main>
+                <main style={{ maxWidth: 1320, margin: '0 auto', padding: '28px 24px 56px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+                    <FlashToast />
+                    {children}
+                </main>
             </div>
         </ToastProvider>
     );

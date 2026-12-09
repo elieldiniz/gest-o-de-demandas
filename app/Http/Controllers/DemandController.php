@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreDemandRequest;
+use App\Http\Requests\UpdateDemandRequest;
 use App\Http\Resources\DemandResource;
 use App\Models\Assignee;
 use App\Models\Demand;
@@ -11,6 +13,8 @@ use App\Models\Priority;
 use App\Models\Status;
 use App\Services\DashboardStats;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,6 +23,44 @@ class DemandController extends Controller
 {
     /** Valor do filtro de prioridade para demandas sem prioridade ("Não definida"). */
     public const PRIORITY_NONE = 'none';
+
+    /** Detalhe completo da demanda (JSON, usado pelo modal). */
+    public function show(Demand $demand): JsonResponse
+    {
+        $demand->load(['type', 'status', 'priority', 'assignee', 'importBatch']);
+
+        return response()->json(['data' => DemandResource::make($demand)->resolve()]);
+    }
+
+    public function store(StoreDemandRequest $request): RedirectResponse
+    {
+        $demand = Demand::create($request->demandAttributes() + ['created_by' => $request->user()->id]);
+        $demand->load('status');
+
+        // Após criar: página 1, sem busca/filtros, na aba onde a demanda aparece.
+        $tab = match ($demand->status->slug) {
+            Status::SLUG_COMPLETED => Demand::TAB_COMPLETED,
+            'cancelada' => Demand::TAB_ALL,
+            default => Demand::TAB_OPEN,
+        };
+
+        return redirect()->route('demandas.index', $tab === Demand::TAB_OPEN ? [] : ['tab' => $tab])
+            ->with('toast', ['title' => 'Demanda cadastrada', 'message' => $demand->title]);
+    }
+
+    public function update(UpdateDemandRequest $request, Demand $demand): RedirectResponse
+    {
+        $demand->update($request->demandAttributes());
+
+        return back()->with('toast', ['title' => 'Demanda atualizada', 'message' => $demand->title]);
+    }
+
+    public function destroy(Demand $demand): RedirectResponse
+    {
+        $demand->delete();
+
+        return back()->with('toast', ['title' => 'Demanda excluída', 'message' => $demand->title]);
+    }
 
     public function index(Request $request, DashboardStats $stats): Response
     {

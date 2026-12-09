@@ -8,6 +8,10 @@ Route::redirect('/', '/demandas')->name('home');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('demandas', [DemandController::class, 'index'])->name('demandas.index');
+    Route::post('demandas', [DemandController::class, 'store'])->name('demandas.store');
+    Route::get('demandas/{demand}', [DemandController::class, 'show'])->name('demandas.show');
+    Route::put('demandas/{demand}', [DemandController::class, 'update'])->name('demandas.update');
+    Route::delete('demandas/{demand}', [DemandController::class, 'destroy'])->name('demandas.destroy');
 
     // Compatibilidade com os links do starter kit.
     Route::redirect('dashboard', '/demandas')->name('dashboard');

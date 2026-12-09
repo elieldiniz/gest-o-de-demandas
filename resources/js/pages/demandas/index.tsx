@@ -1,5 +1,6 @@
 import { Button } from '@/components/painel/buttons';
 import { Dashboard } from '@/components/painel/dashboard';
+import { DeleteDemandModal, DemandFormModal, DemandViewModal } from '@/components/painel/demand-modals';
 import { DemandTable } from '@/components/painel/demand-table';
 import { DemandToolbar } from '@/components/painel/demand-toolbar';
 import { EmptyState } from '@/components/painel/empty-state';
@@ -51,10 +52,16 @@ export default function DemandasIndex({ demands, meta, tabs, filters, options, s
     const clear = () => visit({ ...EMPTY, page: 1 });
 
     // Ações por linha: modais de detalhe/edição/exclusão chegam na Fase 7.
-    // Abrir cadastro / importação: ligados nas Fases 7 e 9.
-    const openNew = () => undefined;
+    const [form, setForm] = useState<{ open: boolean; demand: DemandRow | null }>({ open: false, demand: null });
+    const [viewing, setViewing] = useState<DemandRow | null>(null);
+    const [deleting, setDeleting] = useState<DemandRow | null>(null);
+    const openNew = () => setForm({ open: true, demand: null });
+    const openEdit = (d: DemandRow) => {
+        setViewing(null);
+        setForm({ open: true, demand: d });
+    };
+    // Importação do Jira: ligada na Fase 9.
     const openImport = () => undefined;
-    const noop = (_row: DemandRow) => undefined;
 
     return (
         <PainelLayout syncLabel={lastImport ? `Última importação: ${lastImport}` : 'Nenhuma importação ainda'}>
@@ -118,13 +125,16 @@ export default function DemandasIndex({ demands, meta, tabs, filters, options, s
                                     />
                                 )
                             ) : (
-                                <DemandTable rows={rows} onView={noop} onEdit={noop} onDelete={noop} />
+                                <DemandTable rows={rows} onView={setViewing} onEdit={openEdit} onDelete={setDeleting} />
                             )}
                         </div>
                         {rows.length > 0 && <Pagination meta={meta} onPage={(page) => visit({ page })} />}
                     </section>
                 </>
             )}
+            <DemandFormModal open={form.open} demand={form.demand} options={options} onClose={() => setForm((f) => ({ ...f, open: false }))} />
+            <DemandViewModal demand={viewing} onClose={() => setViewing(null)} onEdit={openEdit} />
+            <DeleteDemandModal demand={deleting} onClose={() => setDeleting(null)} />
         </PainelLayout>
     );
 }
