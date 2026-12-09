@@ -48,3 +48,25 @@ export interface ToastMessage {
     title: string;
     message?: string;
 }
+
+export interface DemandFilters {
+    tab: 'abertas' | 'concluidas' | 'todas';
+    q: string;
+    status: number | null;
+    responsavel: number | null;
+    tipo: number | null;
+    prioridade: number | 'none' | null;
+}
+
+export interface DemandOptions {
+    statuses: StatusOption[];
+    priorities: PriorityOption[];
+    assignees: { id: number; name: string }[];
+    types: TypeOption[];
+}
+
+export interface TabCounts {
+    abertas: number;
+    concluidas: number;
+    todas: number;
+}

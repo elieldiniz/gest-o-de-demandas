@@ -1,11 +1,55 @@
+import { DemandTable } from '@/components/painel/demand-table';
+import { DemandToolbar } from '@/components/painel/demand-toolbar';
+import { Button } from '@/components/painel/buttons';
+import { EmptyState } from '@/components/painel/empty-state';
+import { Pagination } from '@/components/painel/pagination';
 import PainelLayout from '@/layouts/painel-layout';
-import { Head } from '@inertiajs/react';
+import { DemandFilters, DemandOptions, DemandRow, PaginationMeta, TabCounts } from '@/types/painel';
+import { Head, router } from '@inertiajs/react';
+import { useState } from 'react';
 
 interface Props {
+    demands: { data: DemandRow[] } | DemandRow[];
+    meta: PaginationMeta;
+    tabs: TabCounts;
+    filters: DemandFilters;
+    options: DemandOptions;
+    hasDemands: boolean;
     lastImport: string | null;
 }
 
-export default function DemandasIndex({ lastImport }: Props) {
+const EMPTY: Partial<DemandFilters> = { q: '', status: null, responsavel: null, tipo: null, prioridade: null };
+
+export default function DemandasIndex({ demands, meta, tabs, filters, options, hasDemands, lastImport }: Props) {
+    const rows = Array.isArray(demands) ? demands : demands.data;
+    const [loading, setLoading] = useState(false);
+
+    const visit = (next: Partial<DemandFilters> & { page?: number }) => {
+        const merged = { ...filters, ...next };
+        const params: Record<string, string | number> = {};
+        if (merged.tab !== 'abertas') params.tab = merged.tab;
+        if (merged.q) params.q = merged.q;
+        if (merged.status) params.status = merged.status;
+        if (merged.responsavel) params.responsavel = merged.responsavel;
+        if (merged.tipo) params.tipo = merged.tipo;
+        if (merged.prioridade) params.prioridade = merged.prioridade;
+        if (next.page && next.page > 1) params.page = next.page;
+
+        router.get('/demandas', params, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+            onStart: () => setLoading(true),
+            onFinish: () => setLoading(false),
+        });
+    };
+
+    const change = (next: Partial<DemandFilters>) => visit({ ...next, page: 1 });
+    const clear = () => visit({ ...EMPTY, page: 1 });
+
+    // Ações por linha: modais de detalhe/edição/exclusão chegam na Fase 7.
+    const noop = (_row: DemandRow) => undefined;
+
     return (
         <PainelLayout syncLabel={lastImport ? `Última importação: ${lastImport}` : 'Nenhuma importação ainda'}>
             <Head title="Demandas" />
@@ -15,6 +59,26 @@ export default function DemandasIndex({ lastImport }: Props) {
                     Acompanhe o volume, o andamento e os responsáveis de todas as demandas da equipe.
                 </p>
             </div>
+
+            <section className="card" style={{ marginTop: 24 }} aria-label="Lista de demandas">
+                <DemandToolbar filters={filters} tabs={tabs} options={options} total={meta.total} onChange={change} onClear={clear} />
+                <div style={{ opacity: loading ? 0.6 : 1, transition: 'opacity .15s' }} aria-busy={loading}>
+                    {rows.length === 0 ? (
+                        hasDemands ? (
+                            <EmptyState compact title="Nenhuma demanda encontrada" description="Nada corresponde à busca e aos filtros atuais.">
+                                <Button variant="secondary" onClick={clear}>
+                                    Limpar busca e filtros
+                                </Button>
+                            </EmptyState>
+                        ) : (
+                            <EmptyState compact title="Nenhuma demanda cadastrada ainda" description="Cadastre a primeira demanda ou importe um arquivo CSV do Jira." />
+                        )
+                    ) : (
+                        <DemandTable rows={rows} onView={noop} onEdit={noop} onDelete={noop} />
+                    )}
+                </div>
+                {rows.length > 0 && <Pagination meta={meta} onPage={(page) => visit({ page })} />}
+            </section>
         </PainelLayout>
     );
 }
