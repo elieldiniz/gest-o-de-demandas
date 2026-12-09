@@ -1,0 +1,50 @@
+/** Tipos compartilhados do Painel de Demandas (espelham as props do Inertia). */
+
+export interface Colored {
+    id: number;
+    name: string;
+    color_bg: string | null;
+    color_fg: string | null;
+    color_dot: string | null;
+}
+
+export type StatusOption = Colored & { slug: string; is_open: boolean };
+export type PriorityOption = Colored & { slug: string };
+export interface TypeOption {
+    id: number;
+    name: string;
+}
+
+export interface DemandRow {
+    id: number;
+    title: string;
+    description: string | null;
+    type: string | null;
+    type_id: number;
+    status: StatusOption;
+    priority: PriorityOption | null;
+    assignee: string | null;
+    assignee_id: number | null;
+    requester: string | null;
+    due_date: string | null;
+    created_at: string;
+    origin: string | null;
+    jira_status: string | null;
+    is_overdue: boolean;
+}
+
+export interface PaginationMeta {
+    page: number;
+    lastPage: number;
+    total: number;
+    from: number;
+    to: number;
+    perPage: number;
+}
+
+export interface ToastMessage {
+    id: number;
+    kind: 'success' | 'error';
+    title: string;
+    message?: string;
+}
