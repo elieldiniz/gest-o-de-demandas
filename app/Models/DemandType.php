@@ -44,17 +44,26 @@ class DemandType extends Model
      * Localiza (pelo slug, sem diferenciar caixa/acentos) ou cria o tipo.
      * Nome vazio resolve para o tipo "—".
      */
+    /** Slug usado para identificar um tipo pelo nome (vazio → "sem-tipo"). */
+    public static function slugFor(?string $name): string
+    {
+        $name = Text::normalize($name);
+
+        if (Text::isBlank($name)) {
+            return self::BLANK_SLUG;
+        }
+
+        return Str::slug($name) ?: self::BLANK_SLUG.'-'.md5($name);
+    }
+
     public static function findOrCreateByName(?string $name): self
     {
         $name = Text::normalize($name);
 
         if (Text::isBlank($name)) {
             $name = self::BLANK_NAME;
-            $slug = self::BLANK_SLUG;
-        } else {
-            $slug = Str::slug($name) ?: self::BLANK_SLUG.'-'.md5($name);
         }
 
-        return static::firstOrCreate(['slug' => $slug], ['name' => $name, 'is_active' => true]);
+        return static::firstOrCreate(['slug' => self::slugFor($name)], ['name' => $name, 'is_active' => true]);
     }
 }

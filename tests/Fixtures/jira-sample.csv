@@ -1,0 +1,8 @@
+﻿Tipo de item;Chave;Resumo;Responsável;Status
+Tarefa;J-1;Corrigir login;Ana Lima;Em andamento
+Tarefa;J-2;Corrigir login;Ana Lima;Em andamento
+Chamado;J-3;"Erro no ""relatório""
+com quebra";Bruno Souza;Concluído
+Tarefa;J-4;;Ana Lima;A fazer
+Tarefa;J-5;Revisar contrato;;Status Estranho
+;J-6;Atualizar planilha;Carla;Aguardando Terceiros
