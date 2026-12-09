@@ -81,3 +81,23 @@ export interface DashboardStatsData {
     byAssignee: { name: string; count: number; open: number; segments: { name: string; color: string | null; count: number }[] }[];
     byType: { name: string; count: number }[];
 }
+
+export interface ImportRow {
+    line: number;
+    title: string;
+    type: string;
+    assignee: string;
+    statusJira: string;
+    status: string;
+    status_id: number;
+    unknown: boolean;
+    flag: 'new' | 'dup' | 'existing';
+    dupOf: number | null;
+}
+
+export interface ImportPreview {
+    token: string;
+    file: { name: string; size: number };
+    rows: ImportRow[];
+    summary: { total: number; new: number; duplicate: number; existing: number; unknownStatus: number; byStatus: Record<string, number> };
+}

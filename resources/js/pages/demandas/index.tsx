@@ -5,6 +5,7 @@ import { DemandTable } from '@/components/painel/demand-table';
 import { DemandToolbar } from '@/components/painel/demand-toolbar';
 import { EmptyState } from '@/components/painel/empty-state';
 import { PlusIcon, UploadIcon } from '@/components/painel/icons';
+import { ImportModal } from '@/components/painel/import-modal';
 import { Pagination } from '@/components/painel/pagination';
 import PainelLayout from '@/layouts/painel-layout';
 import { DashboardStatsData, DemandFilters, DemandOptions, DemandRow, PaginationMeta, TabCounts } from '@/types/painel';
@@ -60,8 +61,8 @@ export default function DemandasIndex({ demands, meta, tabs, filters, options, s
         setViewing(null);
         setForm({ open: true, demand: d });
     };
-    // Importação do Jira: ligada na Fase 9.
-    const openImport = () => undefined;
+    const [importing, setImporting] = useState(false);
+    const openImport = () => setImporting(true);
 
     return (
         <PainelLayout syncLabel={lastImport ? `Última importação: ${lastImport}` : 'Nenhuma importação ainda'}>
@@ -132,6 +133,7 @@ export default function DemandasIndex({ demands, meta, tabs, filters, options, s
                     </section>
                 </>
             )}
+            <ImportModal open={importing} statuses={options.statuses} onClose={() => setImporting(false)} />
             <DemandFormModal open={form.open} demand={form.demand} options={options} onClose={() => setForm((f) => ({ ...f, open: false }))} />
             <DemandViewModal demand={viewing} onClose={() => setViewing(null)} onEdit={openEdit} />
             <DeleteDemandModal demand={deleting} onClose={() => setDeleting(null)} />
