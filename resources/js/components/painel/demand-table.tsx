@@ -77,7 +77,7 @@ export function DemandTable({ rows, onView, onEdit, onDelete }: Props) {
                                     {r.priority ? (
                                         <PriorityBadge item={r.priority} />
                                     ) : (
-                                        <span style={{ color: '#94A3B8', fontSize: 12.5 }}>Não definida</span>
+                                        <span style={{ color: '#94A3B8', fontSize: 12.5, whiteSpace: 'nowrap' }}>Não definida</span>
                                     )}
                                 </td>
                                 <td>

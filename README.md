@@ -1,25 +1,51 @@
-# Laravel + React Starter Kit
+# Gestão de Demandas
 
-## Introduction
+Painel interno para acompanhar demandas da equipe: dashboard de indicadores, lista filtrável e paginada,
+cadastro/edição/exclusão (soft delete) e importação de CSV exportado do Jira com prévia e gravação atômica.
 
-Our React starter kit provides a robust, modern starting point for building Laravel applications with a React frontend using [Inertia](https://inertiajs.com).
+**Stack:** Laravel 12 · Inertia 2 + React 19 + TypeScript · Tailwind 4 · Vite · Pest · Vitest · SQLite/MySQL.
 
-Inertia allows you to build modern, single-page React applications using classic server-side routing and controllers. This lets you enjoy the frontend power of React combined with the incredible backend productivity of Laravel and lightning-fast Vite compilation.
+## Executando
 
-This React starter kit utilizes React 19, TypeScript, Tailwind, and the [shadcn/ui](https://ui.shadcn.com) component library.
+```bash
+composer install && npm install
+cp .env.example .env && php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed      # cria status, prioridades e tipos padrão
+npm run build                   # ou: npm run dev
+php artisan serve
+```
 
-## Official Documentation
+Acesse `/register` para criar a primeira conta (auto-cadastro aberto; perfil único).
 
-Documentation for all Laravel starter kits can be found on the [Laravel website](https://laravel.com/docs/starter-kits).
+## Configuração (`.env`)
 
-## Contributing
+| Variável | Padrão | Descrição |
+| --- | --- | --- |
+| `IMPORT_MAX_KB` | `5120` | Tamanho máximo do CSV de importação |
+| `IMPORT_TMP_TTL_MINUTES` | `60` | Validade da prévia (arquivo temporário) |
 
-Thank you for considering contributing to our starter kit! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+O comando `imports:prune` (agendado de hora em hora; requer `php artisan schedule:work` ou cron) remove prévias vencidas.
 
-## Code of Conduct
+## Testes
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan test      # Pest (feature/unit)
+npm test              # Vitest (utilitários do front)
+npm run types         # TypeScript
+BASE_URL=http://localhost:8000 node e2e/smoke.mjs   # E2E (Playwright) com o app em execução
+```
 
-## License
+## Estrutura
 
-The Laravel + React starter kit is open-sourced software licensed under the MIT license.
+- `app/Services/DashboardStats.php` — KPIs e agregações (feitas no banco).
+- `app/Services/Import/` — `JiraCsvParser`, `JiraStatusMapper`, `ImportService` (prévia, classificação, commit).
+- `app/Http/Controllers/{DemandController,ImportController}.php`.
+- `resources/js/pages/demandas/index.tsx` e `resources/js/components/painel/*` — interface fiel ao protótipo em `.spec/init/design`.
+- `.spec/init/` — descrição do projeto, user stories, schema e fases.
+
+## Regras de negócio
+
+- Duplicidade na importação: tipo + título + status normalizados (sem acento/caixa). "Já cadastrada" nunca é importada;
+  duplicadas no arquivo seguem o modo escolhido (primeira ocorrência / todas) e podem ser ajustadas linha a linha.
+- Exclusão é lógica (`deleted_at`); demandas excluídas somem de lista, indicadores e da checagem de duplicidade.
