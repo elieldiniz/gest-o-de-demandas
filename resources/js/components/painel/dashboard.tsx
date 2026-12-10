@@ -64,7 +64,7 @@ export function Dashboard({ stats }: { stats: DashboardStatsData }) {
 
     return (
         <>
-            <section aria-label="Indicadores" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
+            <section aria-label="Indicadores" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 16 }}>
                 {cards.map((k) => (
                     <div key={k.label} className="card" style={{ padding: '18px 20px 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>

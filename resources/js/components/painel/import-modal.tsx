@@ -249,7 +249,7 @@ export function ImportModal({ open, statuses, onClose }: Props) {
                             background: '#FAFBFC',
                             padding: '16px 26px',
                             display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
                             gap: 12,
                         }}
                     >
